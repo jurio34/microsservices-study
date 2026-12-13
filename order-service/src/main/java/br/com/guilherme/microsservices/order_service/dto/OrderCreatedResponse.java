@@ -5,7 +5,7 @@ import br.com.guilherme.microsservices.order_service.model.OrderStatus;
 
 import java.util.UUID;
 
-public record OrderCreatedResponse(UUID Id, OrderStatus status) {
+public record OrderCreatedResponse(UUID id, OrderStatus status) {
     public static OrderCreatedResponse from(OrderModel order) {
         return new OrderCreatedResponse(order.getId(), order.getStatus());
     }

@@ -22,7 +22,7 @@ public class OrderController {
     @Autowired
     private OrderRepository orderRepository;
 
-    @PostMapping("/order")
+    @PostMapping("/orders")
     public ResponseEntity<OrderCreatedResponse> createOrder(@Valid @RequestBody OrderDTORequest orderRequest){
         OrderCreatedResponse response = orderService.createOrder(orderRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

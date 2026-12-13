@@ -49,6 +49,7 @@ public class OrderModel{
     private OrderModel(UUID customerId, List<OrderItem> items) {
         this.customerId = customerId;
         this.items = new ArrayList<>(items);
+        this.totalAmount = getTotalAmount(items);
         this.status = OrderStatus.PENDING;
     }
 
@@ -64,7 +65,7 @@ public class OrderModel{
     public List<OrderItem> getItems(){
         return List.copyOf(items);
     }
-    public BigDecimal getTotalAmount(){
+    public BigDecimal getTotalAmount(List<OrderItem> items){
         return items.stream().map(OrderItem::subtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
