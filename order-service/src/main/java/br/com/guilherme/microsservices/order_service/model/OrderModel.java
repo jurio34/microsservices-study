@@ -9,6 +9,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -32,6 +34,11 @@ public class OrderModel{
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount;
 
+    @ElementCollection
+    @CollectionTable(name = "order_items", joinColumns = @JoinColumn(name = "order_id"))
+    @Getter(AccessLevel.NONE)
+    private List<OrderItem> items = new ArrayList<>();
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -39,13 +46,26 @@ public class OrderModel{
     @UpdateTimestamp
     private Instant updatedAt;
 
-    private OrderModel(UUID customerId, BigDecimal totalAmount) {
+    private OrderModel(UUID customerId, List<OrderItem> items) {
         this.customerId = customerId;
-        this.totalAmount = totalAmount;
+        this.items = new ArrayList<>(items);
         this.status = OrderStatus.PENDING;
     }
 
-    public static OrderModel create(UUID customerId, BigDecimal totalAmount) {
-        return new OrderModel(customerId, totalAmount);
+    public static OrderModel create(UUID customerId, List<OrderItem> items) {
+        if (customerId == null) {
+            throw new IllegalArgumentException("customerId é obrigatório");
+        }
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("pedido precisa ter ao menos um item");
+        }
+        return new OrderModel(customerId, items);
     }
+    public List<OrderItem> getItems(){
+        return List.copyOf(items);
+    }
+    public BigDecimal getTotalAmount(){
+        return items.stream().map(OrderItem::subtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
 }
