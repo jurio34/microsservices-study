@@ -4,6 +4,7 @@ import br.com.guilherme.microsservices.order_service.dto.OrderCreatedResponse;
 import br.com.guilherme.microsservices.order_service.dto.OrderDTORequest;
 import br.com.guilherme.microsservices.order_service.dto.OrderDTOResponse;
 import br.com.guilherme.microsservices.order_service.dto.OrderItemResponse;
+import br.com.guilherme.microsservices.order_service.messaging.OrderEventPublisher;
 import br.com.guilherme.microsservices.order_service.model.OrderItem;
 import br.com.guilherme.microsservices.order_service.model.OrderModel;
 import br.com.guilherme.microsservices.order_service.repository.OrderRepository;
@@ -21,7 +22,8 @@ import java.util.UUID;
 public class OrderService {
     @Autowired
     private OrderRepository orderRepository;
-
+    @Autowired
+    private OrderEventPublisher orderEventPublisher;
     @Transactional
     public OrderCreatedResponse createOrder(OrderDTORequest orderRequest) {
         List<OrderItem> items = orderRequest.items().stream()
@@ -29,6 +31,7 @@ public class OrderService {
                 .toList();
         OrderModel order = OrderModel.create(orderRequest.customerId(), items);
         OrderModel savedOrder = orderRepository.save(order);
+        orderEventPublisher.publishOrderCreated(savedOrder);
     return OrderCreatedResponse.from(savedOrder);
     }
     @Transactional(readOnly = true)
